@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Flag, RefreshCw } from 'lucide-react';
+import { Flag, Maximize2, Minimize2, RefreshCw } from 'lucide-react';
 import {
   AUTO_REFRESH_SEC,
   MOCK_SMT,
@@ -77,8 +77,29 @@ export default function App() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<string>('Memuat...');
   const [secondsLeft, setSecondsLeft] = useState<number>(AUTO_REFRESH_SEC);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
 
   const isFetchingRef = useRef(false);
+
+  const toggleFullscreen = useCallback(async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch {
+      // Ignore if browser or iframe policy blocks fullscreen
+    }
+  }, []);
+
+  useEffect(() => {
+    const handleFsChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener('fullscreenchange', handleFsChange);
+    return () => document.removeEventListener('fullscreenchange', handleFsChange);
+  }, []);
 
   const refreshAllData = useCallback(async () => {
     if (isFetchingRef.current) return;
@@ -192,18 +213,35 @@ export default function App() {
               </span>
             </div>
 
-            <button
-              type="button"
-              onClick={() => void refreshAllData()}
-              disabled={isFetching}
-              className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-[10px] border border-[rgba(244,201,107,0.5)] bg-gradient-to-br from-[rgba(244,201,107,0.16)] to-[rgba(110,14,23,0.55)] px-4 py-2 text-[0.82rem] font-bold tracking-[0.03em] text-[#fff8e7] shadow-[0_4px_14px_rgba(0,0,0,0.25)] transition-all duration-150 hover:-translate-y-px hover:border-[#f4c96b] hover:from-[rgba(244,201,107,0.28)] hover:to-[rgba(149,22,34,0.75)] active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4c96b] disabled:cursor-wait disabled:opacity-80"
-            >
-              <RefreshCw
-                className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`}
-                strokeWidth={2.4}
-              />
-              <span>Refresh Data</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void refreshAllData()}
+                disabled={isFetching}
+                className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-[10px] border border-[rgba(244,201,107,0.5)] bg-gradient-to-br from-[rgba(244,201,107,0.16)] to-[rgba(110,14,23,0.55)] px-4 py-2 text-[0.82rem] font-bold tracking-[0.03em] text-[#fff8e7] shadow-[0_4px_14px_rgba(0,0,0,0.25)] transition-all duration-150 hover:-translate-y-px hover:border-[#f4c96b] hover:from-[rgba(244,201,107,0.28)] hover:to-[rgba(149,22,34,0.75)] active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4c96b] disabled:cursor-wait disabled:opacity-80"
+              >
+                <RefreshCw
+                  className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`}
+                  strokeWidth={2.4}
+                />
+                <span>Refresh Data</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => void toggleFullscreen()}
+                aria-label={isFullscreen ? 'Keluar dari Fullscreen' : 'Tampilkan Fullscreen TV'}
+                title={isFullscreen ? 'Keluar dari Fullscreen' : 'Tampilkan Fullscreen TV'}
+                className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[10px] border border-[rgba(244,201,107,0.45)] bg-black/30 px-3.5 py-2 text-[0.82rem] font-bold tracking-[0.03em] text-[#f4c96b] shadow-[0_4px_14px_rgba(0,0,0,0.25)] transition-all duration-150 hover:-translate-y-px hover:border-[#f4c96b] hover:bg-black/45 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4c96b]"
+              >
+                {isFullscreen ? (
+                  <Minimize2 className="h-4 w-4" strokeWidth={2.3} />
+                ) : (
+                  <Maximize2 className="h-4 w-4" strokeWidth={2.3} />
+                )}
+                <span>{isFullscreen ? 'Keluar' : 'Fullscreen'}</span>
+              </button>
+            </div>
           </div>
         </header>
 
