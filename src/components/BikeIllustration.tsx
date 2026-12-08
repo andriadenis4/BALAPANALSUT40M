@@ -42,8 +42,8 @@ export function BikeIllustration({ mode, gender, rank }: BikeIllustrationProps) 
   return (
     <svg
       className="bike-svg-wrap"
-      width="102"
-      height="50"
+      width="88"
+      height="43"
       viewBox="0 0 110 54"
       aria-hidden="true"
     >

@@ -5,6 +5,35 @@ export interface RacerItem {
   value: number;
 }
 
+export interface TodayMetricItem {
+  label: string;
+  value: number;
+  percent: number;
+}
+
+export interface ZoneRaceItem {
+  name: string;
+  todayPercent: number;
+  mtdPercent: number;
+}
+
+export interface MtdStoreMetrics {
+  stdTodayPercent: number;
+  mtdPercent: number;
+  diffPercent: number;
+  diffValue: number;
+  goesTo100Value: number;
+  mtdActualValue: number;
+  target40MValue: number;
+}
+
+export interface StoreDashboardData {
+  psTop3: RacerItem[];
+  todayMetrics: TodayMetricItem[];
+  zones: ZoneRaceItem[];
+  mtdStore: MtdStoreMetrics;
+}
+
 export type RaceMode = 'smt' | 'ps';
 export type RiderGender = 'female' | 'male' | 'team';
 
@@ -15,24 +44,52 @@ const PS_SHEET_ID = '1wkB6wKE-PrMVC5DiVqcmCNJ-h_PiQJcNbmz-cg0rfWo';
 const PS_SHEET_NAME = 'AD (JPG)';
 const PS_GID = '194619427';
 
-const SMT_URL = `https://docs.google.com/spreadsheets/d/${SMT_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SMT_SHEET_NAME)}&headers=0`;
-const PS_URL_RANGE = `https://docs.google.com/spreadsheets/d/${PS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(PS_SHEET_NAME)}&range=C24:H57&headers=0`;
-const PS_URL_GID_RANGE = `https://docs.google.com/spreadsheets/d/${PS_SHEET_ID}/gviz/tq?tqx=out:csv&gid=${PS_GID}&range=B24:H57&headers=0`;
-
+export const TARGET_40M = 40_000_000_000;
 export const AUTO_REFRESH_SEC = 60;
 
+const SMT_URL = `https://docs.google.com/spreadsheets/d/${SMT_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SMT_SHEET_NAME)}&headers=0`;
+
+// Export CSV by GID preserves exact 1-indexed spreadsheet rows without skipping blank rows
+const AD_JPG_EXPORT_URL = `https://docs.google.com/spreadsheets/d/${PS_SHEET_ID}/export?format=csv&gid=${PS_GID}`;
+
+// GViz fallback URLs explicitly targeting tab AD (JPG)
+const gvizAdUrl = (range: string) =>
+  `https://docs.google.com/spreadsheets/d/${PS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(PS_SHEET_NAME)}&range=${encodeURIComponent(range)}&headers=0`;
+
 export const MOCK_SMT: RacerItem[] = [
-  { name: 'Putri Amelia', value: 1845250000 },
-  { name: 'Muhammad Rizky', value: 1690400000 },
-  { name: 'Dewi Anggraini', value: 1520800000 },
-  { name: 'Dimas Pratama', value: 1385000000 },
+  { name: 'PUTRI AYU NAIBAHO', value: 248613876 },
+  { name: 'ABDURAHMAN WAHID', value: 192033621 },
+  { name: 'TIFANI HERAWATI', value: 180978107 },
+  { name: 'RAHMAT HIDAYAT', value: 156869375 },
 ];
 
-export const MOCK_PS: RacerItem[] = [
-  { name: 'Kitchen', value: 24.9 },
-  { name: 'Home Organizer', value: 16.25 },
-  { name: 'Office', value: 15.23 },
-];
+export const MOCK_STORE_DASHBOARD: StoreDashboardData = {
+  psTop3: [
+    { name: 'Kitchen', value: 24.9 },
+    { name: 'Home Organizer', value: 16.25 },
+    { name: 'Office', value: 15.23 },
+  ],
+  todayMetrics: [
+    { label: 'Sales Today', value: 25734054, percent: 0.07 },
+    { label: 'Furnipro Today', value: 0, percent: 0 },
+    { label: 'Comser Today', value: 1098198, percent: 0.84 },
+  ],
+  zones: [
+    { name: 'Dining Zone', todayPercent: 0.04, mtdPercent: 17.28 },
+    { name: 'Sleeping Zone', todayPercent: 0.05, mtdPercent: 16.99 },
+    { name: 'Commercial Zone', todayPercent: 0.02, mtdPercent: 16.97 },
+    { name: 'Living Zone', todayPercent: 0.13, mtdPercent: 16.76 },
+  ],
+  mtdStore: {
+    stdTodayPercent: 26,
+    mtdPercent: 16.75,
+    diffPercent: -9.25,
+    diffValue: -3355186929,
+    goesTo100Value: -30211118929,
+    mtdActualValue: 6080681071,
+    target40MValue: TARGET_40M,
+  },
+};
 
 function colLetterToIndex(col: string): number {
   let index = 0;
@@ -51,8 +108,22 @@ export function parseCurrencyIDR(raw: unknown): number {
   let s = String(raw).trim();
   if (!s || /^[-–—]+$/.test(s) || /#/.test(s)) return NaN;
 
+  // Handle accounting negative format like "(1,250,000)" or "-Rp 1.250.000"
+  let isNegative = false;
+  if (/^\(.*\)$/.test(s)) {
+    isNegative = true;
+    s = s.slice(1, -1).trim();
+  }
+
   s = s.replace(/rp\.?/gi, '').replace(/\s+/g, '');
-  if (!/^-?[\d.,]+$/.test(s)) return NaN;
+  if (s.startsWith('-')) {
+    isNegative = true;
+    s = s.slice(1);
+  } else if (s.startsWith('+')) {
+    s = s.slice(1);
+  }
+
+  if (!s || !/^[\d.,]+$/.test(s)) return NaN;
 
   const dotCount = (s.match(/\./g) || []).length;
   const commaCount = (s.match(/,/g) || []).length;
@@ -77,7 +148,8 @@ export function parseCurrencyIDR(raw: unknown): number {
   }
 
   const num = parseFloat(s);
-  return Number.isFinite(num) ? num : NaN;
+  if (!Number.isFinite(num)) return NaN;
+  return isNegative ? -num : num;
 }
 
 export function parsePercent(raw: unknown): number {
@@ -85,8 +157,21 @@ export function parsePercent(raw: unknown): number {
   let s = String(raw).trim();
   if (!s || /^[-–—]+$/.test(s) || /#/.test(s)) return NaN;
 
+  let isNegative = false;
+  if (/^\(.*\)$/.test(s)) {
+    isNegative = true;
+    s = s.slice(1, -1).trim();
+  }
+
   s = s.replace(/%/g, '').replace(/\s+/g, '');
-  if (!/^-?[\d.,]+$/.test(s)) return NaN;
+  if (s.startsWith('-')) {
+    isNegative = true;
+    s = s.slice(1);
+  } else if (s.startsWith('+')) {
+    s = s.slice(1);
+  }
+
+  if (!s || !/^[\d.,]+$/.test(s)) return NaN;
 
   if (s.includes(',') && !s.includes('.')) {
     s = s.replace(',', '.');
@@ -99,19 +184,42 @@ export function parsePercent(raw: unknown): number {
   }
 
   const num = parseFloat(s);
-  return Number.isFinite(num) ? num : NaN;
+  if (!Number.isFinite(num)) return NaN;
+  return isNegative ? -num : num;
 }
 
 export function formatIDR(num: number): string {
-  return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+  const absFormatted = Math.round(Math.abs(num)).toLocaleString('id-ID');
+  return num < 0 ? `-Rp ${absFormatted}` : `Rp ${absFormatted}`;
 }
 
-export function formatPercent(num: number): string {
-  return (
-    num.toLocaleString('id-ID', {
+export function formatCompactIDR(num: number): string {
+  const abs = Math.abs(num);
+  const sign = num < 0 ? '-' : '';
+  if (abs >= 1_000_000_000) {
+    return `${sign}Rp ${(abs / 1_000_000_000).toLocaleString('id-ID', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
-    }) + '%'
+    })} M`;
+  }
+  if (abs >= 1_000_000) {
+    return `${sign}Rp ${(abs / 1_000_000).toLocaleString('id-ID', {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    })} Jt`;
+  }
+  return formatIDR(num);
+}
+
+export function formatPercent(num: number, decimals = 2, showPlus = false): string {
+  const sign = showPlus && num > 0 ? '+' : '';
+  return (
+    sign +
+    num.toLocaleString('id-ID', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    }) +
+    '%'
   );
 }
 
@@ -151,7 +259,7 @@ const FEMALE_NAMES = new Set([
   'elsa', 'elza', 'delia', 'adel', 'adela', 'nita', 'mita', 'rita', 'vita', 'julia',
   'novia', 'siska', 'friska', 'priscilla', 'deborah', 'kristina', 'marni', 'sumarni',
   'sri', 'endang', 'tutik', 'tuti', 'yati', 'hesti', 'esti', 'astri', 'asri', 'retno',
-  'utami', 'utari', 'ningrum', 'kusuma',
+  'utami', 'utari', 'ningrum', 'kusuma', 'tifani', 'tiffany', 'rissa', 'wilfrida',
 ]);
 
 const MALE_NAMES = new Set([
@@ -180,7 +288,7 @@ const MALE_NAMES = new Set([
   'surya', 'sutrisno', 'syahrul', 'syarif', 'taufik', 'teguh', 'teddy', 'thomas',
   'timothy', 'tito', 'tomi', 'tommy', 'toni', 'tony', 'umar', 'wahyu', 'wawan',
   'willy', 'wilson', 'wisnu', 'yanto', 'yoga', 'yogi', 'yohan', 'yuda', 'yudha',
-  'yudi', 'yusuf', 'zainal', 'zaki', 'zulfikar',
+  'yudi', 'yusuf', 'zainal', 'zaki', 'zulfikar', 'abdurahman', 'wahid',
 ]);
 
 export function detectGender(fullName: string): 'female' | 'male' {
@@ -252,44 +360,234 @@ export async function loadSMTData(): Promise<RacerItem[]> {
   return parsed.slice(0, 4);
 }
 
-export async function loadPSData(): Promise<RacerItem[]> {
-  const parsed: RacerItem[] = [];
+function getCell(rows: string[][], colLetter: string, rowNumber1Based: number): string {
+  const rIdx = rowNumber1Based - 1;
+  const cIdx = colLetterToIndex(colLetter);
+  return rows[rIdx]?.[cIdx] ?? '';
+}
 
-  // Prioritas 1: Fetch sheet 'AD (JPG)' range C24:H57 (index 0 = Kolom C, index 5 = Kolom H)
-  try {
-    const rowsRange = await fetchCSV(PS_URL_RANGE);
-    for (const row of rowsRange) {
-      if (!Array.isArray(row)) continue;
-      const rawDept = (row[0] || '').trim();
-      const rawPct = row[5];
-      if (isIgnoredLabel(rawDept)) continue;
-      const pct = parsePercent(rawPct);
-      if (!Number.isFinite(pct) || pct < 0) continue;
-      parsed.push({ name: rawDept, value: pct });
+function sortZones(zones: ZoneRaceItem[]): ZoneRaceItem[] {
+  return [...zones].sort((a, b) => {
+    if (Math.abs(b.mtdPercent - a.mtdPercent) > 0.0001) {
+      return b.mtdPercent - a.mtdPercent;
     }
-  } catch {
-    // Fallback ke GID sheet AD (JPG)
+    return b.todayPercent - a.todayPercent;
+  });
+}
+
+function safeNum(val: number, fallback = 0): number {
+  return Number.isFinite(val) ? val : fallback;
+}
+
+function extractStoreDashboardFromExactRows(rows: string[][]): StoreDashboardData {
+  // 1. PS Top 3: Rows 24..57, Col C (idx 2) & Col H (idx 7)
+  const psParsed: RacerItem[] = [];
+  for (let r = 24; r <= 57; r++) {
+    const row = rows[r - 1];
+    if (!Array.isArray(row)) continue;
+    const rawDept = (row[2] || '').trim();
+    const rawPct = row[7];
+    if (isIgnoredLabel(rawDept)) continue;
+    const pct = parsePercent(rawPct);
+    if (!Number.isFinite(pct) || pct < 0) continue;
+    psParsed.push({ name: rawDept, value: pct });
   }
 
-  // Prioritas 2: Fallback via GID 194619427 range B24:H57 (index 0 = B, index 1 = C, index 6 = H)
-  if (parsed.length === 0) {
-    const rowsGid = await fetchCSV(PS_URL_GID_RANGE);
-    for (const row of rowsGid) {
-      if (!Array.isArray(row)) continue;
-      const rawCode = (row[0] || '').trim();
-      const rawDept = (row[1] || '').trim();
-      const rawPct = row[6];
-      if (!rawCode || isIgnoredLabel(rawDept)) continue;
-      const pct = parsePercent(rawPct);
-      if (!Number.isFinite(pct) || pct < 0) continue;
-      parsed.push({ name: rawDept, value: pct });
-    }
-  }
-
-  if (parsed.length === 0) {
+  if (psParsed.length === 0) {
     throw new Error('Data PS pada sheet AD (JPG) (C24:H57) kosong atau format tidak sesuai.');
   }
+  psParsed.sort((a, b) => b.value - a.value);
 
-  parsed.sort((a, b) => b.value - a.value);
-  return parsed.slice(0, 3);
+  // 2. Panel Kiri: Sales Today (E7/F7, E11/F11, E16/F16)
+  const todayMetrics: TodayMetricItem[] = [
+    {
+      label: 'Sales Today',
+      value: safeNum(parseCurrencyIDR(getCell(rows, 'E', 7))),
+      percent: safeNum(parsePercent(getCell(rows, 'F', 7))),
+    },
+    {
+      label: 'Furnipro Today',
+      value: safeNum(parseCurrencyIDR(getCell(rows, 'E', 11))),
+      percent: safeNum(parsePercent(getCell(rows, 'F', 11))),
+    },
+    {
+      label: 'Comser Today',
+      value: safeNum(parseCurrencyIDR(getCell(rows, 'E', 16))),
+      percent: safeNum(parsePercent(getCell(rows, 'F', 16))),
+    },
+  ];
+
+  // 3. Panel Kiri: Mini Race Zona (F32/H32, F45/H45, F52/H52, F58/H58)
+  const zones = sortZones([
+    {
+      name: 'Living Zone',
+      todayPercent: safeNum(parsePercent(getCell(rows, 'F', 32))),
+      mtdPercent: safeNum(parsePercent(getCell(rows, 'H', 32))),
+    },
+    {
+      name: 'Dining Zone',
+      todayPercent: safeNum(parsePercent(getCell(rows, 'F', 45))),
+      mtdPercent: safeNum(parsePercent(getCell(rows, 'H', 45))),
+    },
+    {
+      name: 'Sleeping Zone',
+      todayPercent: safeNum(parsePercent(getCell(rows, 'F', 52))),
+      mtdPercent: safeNum(parsePercent(getCell(rows, 'H', 52))),
+    },
+    {
+      name: 'Commercial Zone',
+      todayPercent: safeNum(parsePercent(getCell(rows, 'F', 58))),
+      mtdPercent: safeNum(parsePercent(getCell(rows, 'H', 58))),
+    },
+  ]);
+
+  // 4. Panel Kanan: MTD Store & Targets (H4, G7, H7, I7, O4, MTD actual G75 / AJ70 / Y7+O4)
+  const stdTodayPercent = safeNum(parsePercent(getCell(rows, 'H', 4)));
+  const mtdPercent = safeNum(parsePercent(getCell(rows, 'G', 7)));
+  const diffPercent = safeNum(parsePercent(getCell(rows, 'H', 7)));
+  const diffValue = safeNum(parseCurrencyIDR(getCell(rows, 'I', 7)));
+  const goesTo100Value = safeNum(parseCurrencyIDR(getCell(rows, 'O', 4)));
+
+  // Extract actual MTD value from G75 (TOTAL row), fallback to AJ70 or Y7 + O4
+  let mtdActualValue = parseCurrencyIDR(getCell(rows, 'G', 75));
+  if (!Number.isFinite(mtdActualValue) || mtdActualValue <= 0) {
+    mtdActualValue = parseCurrencyIDR(getCell(rows, 'AJ', 70));
+  }
+  if (!Number.isFinite(mtdActualValue) || mtdActualValue <= 0) {
+    const target100 = parseCurrencyIDR(getCell(rows, 'Y', 7));
+    if (Number.isFinite(target100) && Number.isFinite(goesTo100Value)) {
+      mtdActualValue = target100 + goesTo100Value;
+    } else {
+      mtdActualValue = 0;
+    }
+  }
+
+  return {
+    psTop3: psParsed.slice(0, 3),
+    todayMetrics,
+    zones,
+    mtdStore: {
+      stdTodayPercent,
+      mtdPercent,
+      diffPercent,
+      diffValue,
+      goesTo100Value,
+      mtdActualValue,
+      target40MValue: TARGET_40M,
+    },
+  };
+}
+
+async function loadStoreDashboardViaGvizRanges(): Promise<StoreDashboardData> {
+  const [
+    psRows,
+    row4H,
+    row4O,
+    row7,
+    row11,
+    row16,
+    row32,
+    row45,
+    row52,
+    row58,
+    row75G,
+    row7Y,
+  ] = await Promise.all([
+    fetchCSV(gvizAdUrl('C24:H57')),
+    fetchCSV(gvizAdUrl('H4:H4')),
+    fetchCSV(gvizAdUrl('O4:O4')),
+    fetchCSV(gvizAdUrl('E7:I7')),
+    fetchCSV(gvizAdUrl('E11:F11')),
+    fetchCSV(gvizAdUrl('E16:F16')),
+    fetchCSV(gvizAdUrl('F32:H32')),
+    fetchCSV(gvizAdUrl('F45:H45')),
+    fetchCSV(gvizAdUrl('F52:H52')),
+    fetchCSV(gvizAdUrl('F58:H58')),
+    fetchCSV(gvizAdUrl('G75:G75')),
+    fetchCSV(gvizAdUrl('Y7:Y7')),
+  ]);
+
+  const psParsed: RacerItem[] = [];
+  for (const row of psRows) {
+    if (!Array.isArray(row)) continue;
+    const rawDept = (row[0] || '').trim();
+    const rawPct = row[5];
+    if (isIgnoredLabel(rawDept)) continue;
+    const pct = parsePercent(rawPct);
+    if (!Number.isFinite(pct) || pct < 0) continue;
+    psParsed.push({ name: rawDept, value: pct });
+  }
+
+  if (psParsed.length === 0) {
+    throw new Error('Data PS pada sheet AD (JPG) (C24:H57) kosong.');
+  }
+  psParsed.sort((a, b) => b.value - a.value);
+
+  const goesTo100Value = safeNum(parseCurrencyIDR(row4O[0]?.[0]));
+  let mtdActualValue = parseCurrencyIDR(row75G[0]?.[0]);
+  if (!Number.isFinite(mtdActualValue) || mtdActualValue <= 0) {
+    const target100 = parseCurrencyIDR(row7Y[0]?.[0]);
+    mtdActualValue = Number.isFinite(target100) ? target100 + goesTo100Value : 0;
+  }
+
+  return {
+    psTop3: psParsed.slice(0, 3),
+    todayMetrics: [
+      {
+        label: 'Sales Today',
+        value: safeNum(parseCurrencyIDR(row7[0]?.[0])),
+        percent: safeNum(parsePercent(row7[0]?.[1])),
+      },
+      {
+        label: 'Furnipro Today',
+        value: safeNum(parseCurrencyIDR(row11[0]?.[0])),
+        percent: safeNum(parsePercent(row11[0]?.[1])),
+      },
+      {
+        label: 'Comser Today',
+        value: safeNum(parseCurrencyIDR(row16[0]?.[0])),
+        percent: safeNum(parsePercent(row16[0]?.[1])),
+      },
+    ],
+    zones: sortZones([
+      {
+        name: 'Living Zone',
+        todayPercent: safeNum(parsePercent(row32[0]?.[0])),
+        mtdPercent: safeNum(parsePercent(row32[0]?.[2])),
+      },
+      {
+        name: 'Dining Zone',
+        todayPercent: safeNum(parsePercent(row45[0]?.[0])),
+        mtdPercent: safeNum(parsePercent(row45[0]?.[2])),
+      },
+      {
+        name: 'Sleeping Zone',
+        todayPercent: safeNum(parsePercent(row52[0]?.[0])),
+        mtdPercent: safeNum(parsePercent(row52[0]?.[2])),
+      },
+      {
+        name: 'Commercial Zone',
+        todayPercent: safeNum(parsePercent(row58[0]?.[0])),
+        mtdPercent: safeNum(parsePercent(row58[0]?.[2])),
+      },
+    ]),
+    mtdStore: {
+      stdTodayPercent: safeNum(parsePercent(row4H[0]?.[0])),
+      mtdPercent: safeNum(parsePercent(row7[0]?.[2])),
+      diffPercent: safeNum(parsePercent(row7[0]?.[3])),
+      diffValue: safeNum(parseCurrencyIDR(row7[0]?.[4])),
+      goesTo100Value,
+      mtdActualValue,
+      target40MValue: TARGET_40M,
+    },
+  };
+}
+
+export async function loadStoreDashboardData(): Promise<StoreDashboardData> {
+  try {
+    const rows = await fetchCSV(AD_JPG_EXPORT_URL);
+    return extractStoreDashboardFromExactRows(rows);
+  } catch {
+    return loadStoreDashboardViaGvizRanges();
+  }
 }

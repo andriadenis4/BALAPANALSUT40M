@@ -55,32 +55,32 @@ export function RaceTrackSection({
 
   return (
     <section
-      className="flex flex-col gap-2.5 rounded-[18px] border border-[rgba(244,201,107,0.22)] bg-[rgba(6,29,17,0.82)] p-3.5 sm:p-4 shadow-[0_14px_36px_rgba(0,0,0,0.42)]"
+      className="flex flex-col gap-2 rounded-[18px] border border-[rgba(244,201,107,0.22)] bg-[rgba(6,29,17,0.84)] p-3 shadow-[0_14px_36px_rgba(0,0,0,0.42)]"
       aria-label={ariaLabel}
     >
       {/* Section Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="rounded-[7px] border border-[rgba(244,201,107,0.4)] bg-gradient-to-br from-[#951622] to-[#42070d] px-2.5 py-1 font-display text-[0.95rem] font-extrabold uppercase tracking-[0.06em] text-[#f4c96b]">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-[7px] border border-[rgba(244,201,107,0.4)] bg-gradient-to-br from-[#951622] to-[#42070d] px-2.5 py-0.5 font-display text-[0.88rem] font-extrabold uppercase tracking-[0.06em] text-[#f4c96b]">
             {badge}
           </span>
-          <h2 className="font-display text-xl font-bold uppercase tracking-[0.04em] text-slate-100">
+          <h2 className="font-display text-lg font-bold uppercase tracking-[0.04em] text-slate-100">
             {title}
           </h2>
         </div>
-        <span className="text-xs font-medium text-slate-400">{hint}</span>
+        <span className="text-[0.72rem] font-medium text-slate-400">{hint}</span>
       </div>
 
       {/* Circuit + Prize Grid */}
-      <div className="grid grid-cols-1 overflow-hidden rounded-[14px] border border-white/10 bg-[#191d22] lg:grid-cols-[minmax(0,1fr)_295px]">
+      <div className="grid grid-cols-1 overflow-hidden rounded-[14px] border border-white/10 bg-[#191d22] md:grid-cols-[minmax(0,1fr)_215px] 2xl:grid-cols-[minmax(0,1fr)_250px]">
         {/* Circuit Track Board */}
         <div className="circuit-board-bg relative flex flex-col overflow-hidden">
-          <div className="racing-kerb h-[7px] w-full shrink-0 opacity-85" />
+          <div className="racing-kerb h-[6px] w-full shrink-0 opacity-85" />
 
           <div className="relative flex flex-1 flex-col">
             {/* Checkered Finish Line */}
             <div
-              className="finish-line-checkered absolute top-0 bottom-0 right-0 z-[4] w-[18px] border-l-2 border-[rgba(244,201,107,0.65)]"
+              className="finish-line-checkered absolute top-0 right-0 bottom-0 z-[4] w-[16px] border-l-2 border-[rgba(244,201,107,0.65)]"
               aria-hidden="true"
             />
 
@@ -88,10 +88,10 @@ export function RaceTrackSection({
               ? Array.from({ length: maxCount }).map((_, idx) => (
                   <div
                     key={idx}
-                    className="relative flex h-[98px] sm:h-[104px] items-center overflow-hidden border-b border-dashed border-white/15 last:border-b-0 odd:bg-white/[0.015]"
+                    className="relative flex h-[84px] sm:h-[88px] items-center overflow-hidden border-b border-dashed border-white/15 last:border-b-0 odd:bg-white/[0.015]"
                   >
-                    <div className="lane-road-lines pointer-events-none absolute top-[56%] right-[18px] left-0 h-[3px]" />
-                    <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 select-none font-display text-[1.75rem] font-extrabold italic text-white/[0.07]">
+                    <div className="lane-road-lines pointer-events-none absolute top-[56%] right-[16px] left-0 h-[3px]" />
+                    <span className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 select-none font-display text-[1.5rem] font-extrabold italic text-white/[0.07]">
                       {idx + 1}
                     </span>
                   </div>
@@ -99,7 +99,7 @@ export function RaceTrackSection({
               : topItems.map((item, idx) => {
                   const rank = idx + 1;
                   const gapRatio = Math.max(0, (leaderVal - item.value) / leaderVal);
-                  const innerPct = Math.max(0, Math.min(100, 100 - gapRatio * 165));
+                  const innerPct = Math.max(0, Math.min(100, 100 - gapRatio * 155));
 
                   const gender = mode === 'smt' ? detectGender(item.name) : 'team';
                   const formattedValue =
@@ -108,20 +108,20 @@ export function RaceTrackSection({
                   return (
                     <div
                       key={`${item.name}-${rank}`}
-                      className="relative flex h-[98px] sm:h-[104px] items-center overflow-hidden border-b border-dashed border-white/15 last:border-b-0 odd:bg-white/[0.015]"
+                      className="relative flex h-[84px] sm:h-[88px] items-center overflow-hidden border-b border-dashed border-white/15 last:border-b-0 odd:bg-white/[0.015]"
                     >
-                      <div className="lane-road-lines pointer-events-none absolute top-[56%] right-[18px] left-0 h-[3px]" />
-                      <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 select-none font-display text-[1.75rem] font-extrabold italic text-white/[0.07]">
+                      <div className="lane-road-lines pointer-events-none absolute top-[56%] right-[16px] left-0 h-[3px]" />
+                      <span className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 select-none font-display text-[1.5rem] font-extrabold italic text-white/[0.07]">
                         {rank}
                       </span>
 
                       {/* Positioning Track Bounds */}
-                      <div className="pointer-events-none absolute inset-y-0 right-[22px] left-[165px] sm:left-[210px]">
+                      <div className="pointer-events-none absolute inset-y-0 right-[20px] left-[195px] sm:left-[225px]">
                         <motion.div
                           initial={false}
                           animate={{ left: `${innerPct.toFixed(2)}%` }}
                           transition={{ duration: 1.25, ease: [0.22, 1, 0.36, 1] }}
-                          className="pointer-events-auto absolute top-2 bottom-1.5 z-[6] flex -translate-x-full flex-col items-end justify-end"
+                          className="pointer-events-auto absolute top-1.5 bottom-1 z-[6] flex -translate-x-full flex-col items-end justify-end"
                         >
                           <div
                             className={`racer-surge flex flex-col items-end ${
@@ -131,23 +131,23 @@ export function RaceTrackSection({
                             {/* Compact HUD Pill above bike */}
                             <div
                               title={`${item.name} — ${formattedValue}`}
-                              className={`mb-0.5 flex items-center gap-1.5 whitespace-nowrap rounded-[9px] border px-2.5 py-1 pl-1.5 backdrop-blur-md shadow-[0_4px_14px_rgba(0,0,0,0.5)] ${
+                              className={`mb-0.5 flex items-center gap-1.5 whitespace-nowrap rounded-[8px] border px-2 py-0.5 pl-1.5 backdrop-blur-md shadow-[0_4px_12px_rgba(0,0,0,0.5)] ${
                                 rank === 1
-                                  ? 'border-[rgba(244,201,107,0.7)] bg-gradient-to-r from-[rgba(66,7,13,0.92)] to-[rgba(11,32,20,0.94)] shadow-[0_4px_18px_rgba(244,201,107,0.2)]'
+                                  ? 'border-[rgba(244,201,107,0.7)] bg-gradient-to-r from-[rgba(66,7,13,0.92)] to-[rgba(11,32,20,0.94)] shadow-[0_4px_16px_rgba(244,201,107,0.2)]'
                                   : 'border-white/15 bg-[rgba(11,22,16,0.9)]'
                               }`}
                             >
                               <span
-                                className={`rounded-[5px] px-1.5 py-0.5 font-display text-[0.95rem] font-extrabold leading-[1.15] ${
+                                className={`rounded-[4px] px-1.5 py-0.5 font-display text-[0.86rem] font-extrabold leading-none ${
                                   RANK_BADGE_CLASSES[rank - 1] || RANK_BADGE_CLASSES[3]
                                 }`}
                               >
                                 #{rank}
                               </span>
-                              <span className="max-w-[100px] sm:max-w-[155px] truncate text-[0.8rem] font-bold text-slate-50">
+                              <span className="max-w-[92px] sm:max-w-[128px] 2xl:max-w-[155px] truncate text-[0.75rem] font-bold text-slate-50">
                                 {item.name}
                               </span>
-                              <span className="border-l border-white/15 pl-1.5 font-display text-[0.96rem] font-bold tracking-[0.02em] text-[#f4c96b] tabular-nums">
+                              <span className="border-l border-white/15 pl-1.5 font-display text-[0.88rem] font-bold tracking-[0.02em] text-[#f4c96b] tabular-nums">
                                 {formattedValue}
                               </span>
                             </div>
@@ -155,12 +155,12 @@ export function RaceTrackSection({
                             {/* Motorcycle + Speed Wind Streaks */}
                             <div className="relative flex items-center">
                               <div
-                                className="pointer-events-none absolute top-1/2 right-[88%] h-[26px] w-[48px] -translate-y-1/2 overflow-hidden"
+                                className="pointer-events-none absolute top-1/2 right-[88%] h-[22px] w-[42px] -translate-y-1/2 overflow-hidden"
                                 aria-hidden="true"
                               >
-                                <span className="speed-line-1 absolute top-[4px] right-0 h-[2px] w-[34px] rounded-[2px]" />
-                                <span className="speed-line-2 absolute top-[12px] right-0 h-[2px] w-[44px] rounded-[2px]" />
-                                <span className="speed-line-3 absolute top-[20px] right-0 h-[2px] w-[26px] rounded-[2px]" />
+                                <span className="speed-line-1 absolute top-[3px] right-0 h-[2px] w-[28px] rounded-[2px]" />
+                                <span className="speed-line-2 absolute top-[10px] right-0 h-[2px] w-[38px] rounded-[2px]" />
+                                <span className="speed-line-3 absolute top-[17px] right-0 h-[2px] w-[22px] rounded-[2px]" />
                               </div>
                               <BikeIllustration mode={mode} gender={gender} rank={rank} />
                             </div>
@@ -172,46 +172,48 @@ export function RaceTrackSection({
                 })}
           </div>
 
-          <div className="racing-kerb h-[7px] w-full shrink-0 opacity-85" />
+          <div className="racing-kerb h-[6px] w-full shrink-0 opacity-85" />
         </div>
 
         {/* Prizes Column */}
         <aside
-          className="prizes-col-bg flex flex-col border-t-2 border-[rgba(244,201,107,0.35)] lg:border-t-0 lg:border-l-2"
+          className="prizes-col-bg flex flex-col border-t-2 border-[rgba(244,201,107,0.35)] md:border-t-0 md:border-l-2"
           aria-label={`Hadiah ${mode.toUpperCase()}`}
         >
-          <div className="h-[7px] bg-gradient-to-r from-[#c59536] to-[#f4c96b]" />
+          <div className="h-[6px] bg-gradient-to-r from-[#c59536] to-[#f4c96b]" />
 
-          <div className="grid flex-1 grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-col">
+          <div className="grid flex-1 grid-cols-1 sm:grid-cols-2 md:flex md:flex-col">
             {prizes.map((prize, idx) => (
               <div
                 key={prize.rankLabel}
-                className={`relative flex items-center gap-3 border-b border-[rgba(244,201,107,0.16)] px-3.5 py-2.5 last:border-b-0 sm:border-r lg:h-[104px] lg:border-r-0 ${
+                className={`relative flex items-center gap-2.5 border-b border-[rgba(244,201,107,0.16)] px-2.5 py-2 last:border-b-0 sm:border-r md:h-[88px] md:border-r-0 ${
                   idx === 0
                     ? 'bg-gradient-to-r from-[rgba(244,201,107,0.12)] to-transparent'
                     : ''
                 }`}
               >
                 <div
-                  className="grid h-[66px] w-[66px] shrink-0 place-items-center rounded-xl border border-white/12 bg-[rgba(10,14,18,0.36)] p-1.5"
+                  className="grid h-[54px] w-[54px] 2xl:h-[60px] 2xl:w-[60px] shrink-0 place-items-center rounded-xl border border-white/12 bg-[rgba(10,14,18,0.36)] p-1"
                   aria-hidden="true"
                 >
-                  <PrizeIcon type={prize.icon} />
+                  <div className="scale-[0.86] 2xl:scale-95">
+                    <PrizeIcon type={prize.icon} />
+                  </div>
                 </div>
                 <div className="flex min-w-0 flex-col gap-0.5">
-                  <span className="font-display text-[0.92rem] font-extrabold uppercase tracking-[0.06em] text-[#f4c96b]">
+                  <span className="font-display text-[0.78rem] 2xl:text-[0.86rem] font-extrabold uppercase tracking-[0.05em] text-[#f4c96b] truncate">
                     {prize.rankLabel}
                   </span>
-                  <span className="text-[0.88rem] font-bold leading-snug text-white">
+                  <span className="text-[0.8rem] 2xl:text-[0.86rem] font-bold leading-tight text-white truncate">
                     {prize.name}
                   </span>
-                  <span className="text-[0.7rem] text-white/65">{prize.subtitle}</span>
+                  <span className="text-[0.66rem] text-white/65 truncate">{prize.subtitle}</span>
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="h-[7px] bg-gradient-to-r from-[#c59536] to-[#f4c96b]" />
+          <div className="h-[6px] bg-gradient-to-r from-[#c59536] to-[#f4c96b]" />
         </aside>
       </div>
     </section>
