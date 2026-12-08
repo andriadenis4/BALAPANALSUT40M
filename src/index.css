@@ -1,0 +1,227 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Barlow Condensed", sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --bg-deep: #04180d;
+  --bg-green: #0a3620;
+  --bg-green-light: #10492c;
+  --maroon: #6e0e17;
+  --maroon-bright: #951622;
+  --maroon-dark: #42070d;
+  --gold: #f4c96b;
+  --gold-dim: #c59536;
+  --asphalt-1: #191d22;
+  --asphalt-2: #21262d;
+  --border-subtle: rgba(244, 201, 107, 0.22);
+}
+
+body {
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(circle at 15% 10%, rgba(149, 22, 34, 0.28), transparent 40%),
+    radial-gradient(circle at 85% 90%, rgba(16, 73, 44, 0.55), transparent 45%),
+    linear-gradient(155deg, var(--bg-deep) 0%, #072616 55%, #051c10 100%);
+  color: #f8fafc;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.race-header-bg {
+  background: linear-gradient(
+    90deg,
+    rgba(110, 14, 23, 0.92) 0%,
+    rgba(10, 54, 32, 0.92) 60%,
+    rgba(7, 36, 20, 0.95) 100%
+  );
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.race-header-stripes {
+  background: repeating-linear-gradient(
+    -55deg,
+    transparent,
+    transparent 24px,
+    rgba(244, 201, 107, 0.03) 24px,
+    rgba(244, 201, 107, 0.03) 26px
+  );
+}
+
+.race-title-gradient {
+  background: linear-gradient(180deg, #fff6dc 0%, var(--gold) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.circuit-board-bg {
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.025), transparent 70%),
+    linear-gradient(180deg, #161a1f 0%, #1d2229 50%, #161a1f 100%);
+}
+
+.racing-kerb {
+  background: repeating-linear-gradient(
+    90deg,
+    #b91c1c 0px,
+    #b91c1c 22px,
+    #f8fafc 22px,
+    #f8fafc 44px
+  );
+}
+
+.finish-line-checkered {
+  background-image:
+    linear-gradient(45deg, #f8fafc 25%, transparent 25%),
+    linear-gradient(-45deg, #f8fafc 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #f8fafc 75%),
+    linear-gradient(-45deg, transparent 75%, #f8fafc 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+  background-color: #111827;
+  box-shadow: -6px 0 18px rgba(0, 0, 0, 0.55);
+}
+
+.lane-road-lines {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.16) 0px,
+    rgba(255, 255, 255, 0.16) 30px,
+    transparent 30px,
+    transparent 68px
+  );
+  background-size: 68px 3px;
+  animation: roadScroll 0.85s linear infinite;
+}
+
+.prizes-col-bg {
+  background: linear-gradient(180deg, var(--maroon) 0%, var(--maroon-dark) 100%);
+}
+
+.racer-surge {
+  animation: raceSurge 3.6s ease-in-out infinite;
+}
+
+.racer-surge-delay-1 {
+  animation-duration: 3.1s;
+  animation-delay: -0.9s;
+}
+
+.racer-surge-delay-2 {
+  animation-duration: 4.0s;
+  animation-delay: -1.7s;
+}
+
+.racer-surge-delay-3 {
+  animation-duration: 3.4s;
+  animation-delay: -2.3s;
+}
+
+.speed-line-1 {
+  background: linear-gradient(90deg, transparent, rgba(244, 201, 107, 0.65));
+  animation: windStreak 0.45s linear infinite;
+}
+
+.speed-line-2 {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55));
+  animation: windStreak 0.45s linear infinite 0.15s;
+}
+
+.speed-line-3 {
+  background: linear-gradient(90deg, transparent, rgba(244, 201, 107, 0.65));
+  animation: windStreak 0.45s linear infinite 0.3s;
+}
+
+.bike-svg-wrap {
+  animation: engineVib 0.14s ease-in-out infinite alternate;
+  filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.65));
+}
+
+.bike-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wheelSpin 0.28s linear infinite;
+}
+
+.live-dot-pulse {
+  animation: pulseDot 1.8s ease-in-out infinite;
+}
+
+@keyframes roadScroll {
+  from {
+    background-position-x: 0;
+  }
+  to {
+    background-position-x: -68px;
+  }
+}
+
+@keyframes engineVib {
+  from {
+    transform: translateY(0px) rotate(0deg);
+  }
+  to {
+    transform: translateY(-1.2px) rotate(-0.35deg);
+  }
+}
+
+@keyframes raceSurge {
+  0%,
+  100% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(-7px);
+  }
+}
+
+@keyframes windStreak {
+  0% {
+    transform: translateX(6px) scaleX(0.6);
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(-28px) scaleX(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes wheelSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulseDot {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 0.65;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lane-road-lines,
+  .racer-surge,
+  .speed-line-1,
+  .speed-line-2,
+  .speed-line-3,
+  .bike-svg-wrap,
+  .bike-wheel,
+  .live-dot-pulse {
+    animation: none !important;
+  }
+}

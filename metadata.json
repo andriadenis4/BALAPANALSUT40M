@@ -1,0 +1,6 @@
+{
+  "name": "Race Break The Record Desember 2026",
+  "description": "Informa Alsut Live Sales Circuit Leaderboard — SMT Top 4 & PS Battle Top 3 synced live with Google Sheets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
