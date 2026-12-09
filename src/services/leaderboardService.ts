@@ -5,6 +5,23 @@ export interface RacerItem {
   value: number;
 }
 
+export interface SmtTickerItem {
+  name: string;
+  sales: number;
+  percent: number;
+  fulfillStatus: 'FULFILL' | 'BELUM FULFILL';
+}
+
+export interface SmtSheetBundle {
+  top4: RacerItem[];
+  tickerItems: SmtTickerItem[];
+}
+
+export interface PolisZoneItem {
+  name: string;
+  percent: number;
+}
+
 export interface TodayMetricItem {
   label: string;
   value: number;
@@ -44,30 +61,49 @@ const PS_SHEET_ID = '1wkB6wKE-PrMVC5DiVqcmCNJ-h_PiQJcNbmz-cg0rfWo';
 const PS_SHEET_NAME = 'AD (JPG)';
 const PS_GID = '194619427';
 
+const POLIS_SHEET_ID = '1orzhkvv2mB5Q6YNFXzMimuz1NBwaXS3ZXfRq5P5mHoU';
+const POLIS_SHEET_NAME = 'FURNIPRO';
+const POLIS_GID = '465305506';
+
 export const TARGET_40M = 40_000_000_000;
 export const AUTO_REFRESH_SEC = 60;
 
 const SMT_URL = `https://docs.google.com/spreadsheets/d/${SMT_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SMT_SHEET_NAME)}&headers=0`;
 
-// Export CSV by GID preserves exact 1-indexed spreadsheet rows without skipping blank rows
 const AD_JPG_EXPORT_URL = `https://docs.google.com/spreadsheets/d/${PS_SHEET_ID}/export?format=csv&gid=${PS_GID}`;
 
-// GViz fallback URLs explicitly targeting tab AD (JPG)
 const gvizAdUrl = (range: string) =>
   `https://docs.google.com/spreadsheets/d/${PS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(PS_SHEET_NAME)}&range=${encodeURIComponent(range)}&headers=0`;
 
+const POLIS_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${POLIS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(POLIS_SHEET_NAME)}&headers=0`;
+const POLIS_EXPORT_URL = `https://docs.google.com/spreadsheets/d/${POLIS_SHEET_ID}/export?format=csv&gid=${POLIS_GID}`;
+
 export const MOCK_SMT: RacerItem[] = [
-  { name: 'PUTRI AYU NAIBAHO', value: 248613876 },
-  { name: 'ABDURAHMAN WAHID', value: 192033621 },
-  { name: 'TIFANI HERAWATI', value: 180978107 },
-  { name: 'RAHMAT HIDAYAT', value: 156869375 },
+  { name: 'PUTRI AYU NAIBAHO', value: 268441623 },
+  { name: 'RAHMAT ADITYA', value: 214101618 },
+  { name: 'ABDURAHMAN WAHID', value: 206453171 },
+  { name: 'TIFANI HERAWATI', value: 199580629 },
+];
+
+export const MOCK_SMT_TICKER: SmtTickerItem[] = [
+  { name: 'PUTRI AYU NAIBAHO', sales: 268441623, percent: 105.3, fulfillStatus: 'BELUM FULFILL' },
+  { name: 'ABDURAHMAN WAHID', sales: 206453171, percent: 87.9, fulfillStatus: 'BELUM FULFILL' },
+  { name: 'RAHMAT ADITYA', sales: 214101618, percent: 84.0, fulfillStatus: 'BELUM FULFILL' },
+  { name: 'TIFANI HERAWATI', sales: 199580629, percent: 78.3, fulfillStatus: 'BELUM FULFILL' },
+];
+
+export const MOCK_POLIS_ZONES: PolisZoneItem[] = [
+  { name: 'LIVING ZONE', percent: 24.3 },
+  { name: 'DINING ZONE', percent: 14.1 },
+  { name: 'COMMERCIAL ZONE', percent: 13.8 },
+  { name: 'SLEEPING ZONE', percent: 9.4 },
 ];
 
 export const MOCK_STORE_DASHBOARD: StoreDashboardData = {
   psTop3: [
-    { name: 'Kitchen', value: 24.9 },
-    { name: 'Home Organizer', value: 16.25 },
-    { name: 'Office', value: 15.23 },
+    { name: 'Kitchen', value: 32.96 },
+    { name: 'Home Organizer', value: 29.72 },
+    { name: 'KELS - Small Domestic Appliances', value: 29.14 },
   ],
   todayMetrics: [
     { label: 'Sales Today', value: 25734054, percent: 0.07 },
@@ -102,13 +138,14 @@ function colLetterToIndex(col: string): number {
 
 const COL_C_IDX = colLetterToIndex('C'); // 2
 const COL_BQ_IDX = colLetterToIndex('BQ'); // 68
+const COL_BR_IDX = colLetterToIndex('BR'); // 69
+const COL_BU_IDX = colLetterToIndex('BU'); // 72
 
 export function parseCurrencyIDR(raw: unknown): number {
   if (raw === null || raw === undefined) return NaN;
   let s = String(raw).trim();
   if (!s || /^[-–—]+$/.test(s) || /#/.test(s)) return NaN;
 
-  // Handle accounting negative format like "(1,250,000)" or "-Rp 1.250.000"
   let isNegative = false;
   if (/^\(.*\)$/.test(s)) {
     isNegative = true;
@@ -193,6 +230,10 @@ export function formatIDR(num: number): string {
   return num < 0 ? `-Rp ${absFormatted}` : `Rp ${absFormatted}`;
 }
 
+export function formatTickerNumber(num: number): string {
+  return Math.round(num).toLocaleString('en-US');
+}
+
 export function formatCompactIDR(num: number): string {
   const abs = Math.abs(num);
   const sign = num < 0 ? '-' : '';
@@ -228,7 +269,7 @@ function isIgnoredLabel(name: string): boolean {
   const clean = name.trim();
   if (!clean || /^\d+$/.test(clean)) return true;
   return (
-    /^(no|nama|name|smt|sales|ps|dept\.?|departemen|department|divisi|total|grand\s*total|sub\s*total|jumlah|target|pencapaian|mtd|mtd\s*%|ach|achievement|rekap|store|all|summary|all\s*kells?|living\s*zone|dining\s*zone|sleeping\s*zone|commercial\s*zone|achievement\s*dept)$/i.test(
+    /^(no|nama|name|smt|sales|ps|dept\.?|departemen|department|divisi|total|grand\s*total|sub\s*total|jumlah|target|pencapaian|mtd|mtd\s*%|ach|achievement|rekap|store|all|summary|all\s*kells?|living\s*zone|dining\s*zone|sleeping\s*zone|commercial\s*zone|achievement\s*dept|zona)$/i.test(
       clean
     ) || /\b(grand\s*total|total\s*all|total\s*sales)\b/i.test(clean)
   );
@@ -260,6 +301,7 @@ const FEMALE_NAMES = new Set([
   'novia', 'siska', 'friska', 'priscilla', 'deborah', 'kristina', 'marni', 'sumarni',
   'sri', 'endang', 'tutik', 'tuti', 'yati', 'hesti', 'esti', 'astri', 'asri', 'retno',
   'utami', 'utari', 'ningrum', 'kusuma', 'tifani', 'tiffany', 'rissa', 'wilfrida',
+  'retiana', 'fatma',
 ]);
 
 const MALE_NAMES = new Set([
@@ -288,7 +330,8 @@ const MALE_NAMES = new Set([
   'surya', 'sutrisno', 'syahrul', 'syarif', 'taufik', 'teguh', 'teddy', 'thomas',
   'timothy', 'tito', 'tomi', 'tommy', 'toni', 'tony', 'umar', 'wahyu', 'wawan',
   'willy', 'wilson', 'wisnu', 'yanto', 'yoga', 'yogi', 'yohan', 'yuda', 'yudha',
-  'yudi', 'yusuf', 'zainal', 'zaki', 'zulfikar', 'abdurahman', 'wahid',
+  'yudi', 'yusuf', 'zainal', 'zaki', 'zulfikar', 'abdurahman', 'wahid', 'fathan',
+  'ronaldo',
 ]);
 
 export function detectGender(fullName: string): 'female' | 'male' {
@@ -336,28 +379,115 @@ async function fetchCSV(url: string): Promise<string[][]> {
   });
 }
 
-export async function loadSMTData(): Promise<RacerItem[]> {
-  const rows = await fetchCSV(SMT_URL);
-  const parsed: RacerItem[] = [];
+function parseFulfillStatus(raw: unknown): 'FULFILL' | 'BELUM FULFILL' {
+  const text = String(raw || '').trim().toUpperCase();
+  // IMPORTANT: Check "TIDAK DAPAT INSENTIF" first because it contains "DAPAT INSENTIF"
+  if (text.includes('TIDAK DAPAT INSENTIF')) {
+    return 'BELUM FULFILL';
+  }
+  if (text.includes('DAPAT INSENTIF')) {
+    return 'FULFILL';
+  }
+  return 'BELUM FULFILL';
+}
 
-  for (const row of rows) {
+export async function loadSmtBundle(): Promise<SmtSheetBundle> {
+  const rows = await fetchCSV(SMT_URL);
+  const top4Candidates: RacerItem[] = [];
+  const tickerItems: SmtTickerItem[] = [];
+
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
     if (!Array.isArray(row)) continue;
+
     const rawName = (row[COL_C_IDX] || '').trim();
     const rawSales = row[COL_BQ_IDX];
+    const rawPct = row[COL_BR_IDX];
+    const rawBu = row[COL_BU_IDX];
 
     if (isIgnoredLabel(rawName)) continue;
-    const sales = parseCurrencyIDR(rawSales);
-    if (!Number.isFinite(sales) || sales <= 0) continue;
 
-    parsed.push({ name: rawName, value: sales });
+    const sales = parseCurrencyIDR(rawSales);
+
+    // Top 4 SMT Race (by Total Sales BQ)
+    if (Number.isFinite(sales) && sales > 0) {
+      top4Candidates.push({ name: rawName, value: sales });
+    }
+
+    // Running Text Ticker: rows 12 downward (index >= 11) with valid name & percent
+    if (i >= 11) {
+      const pct = parsePercent(rawPct);
+      const safeSales = Number.isFinite(sales) ? sales : 0;
+      const safePct = Number.isFinite(pct) ? pct : 0;
+
+      // Include every sales row from row 12 downward that has a name
+      tickerItems.push({
+        name: rawName,
+        sales: safeSales,
+        percent: safePct,
+        fulfillStatus: parseFulfillStatus(rawBu),
+      });
+    }
   }
 
-  if (parsed.length === 0) {
+  if (top4Candidates.length === 0) {
     throw new Error('Data SMT kosong atau format kolom tidak sesuai.');
   }
 
-  parsed.sort((a, b) => b.value - a.value);
-  return parsed.slice(0, 4);
+  top4Candidates.sort((a, b) => b.value - a.value);
+
+  // Urutkan running text dari Persentase (BR) tertinggi ke terendah
+  tickerItems.sort((a, b) => {
+    if (Math.abs(b.percent - a.percent) > 0.0001) {
+      return b.percent - a.percent;
+    }
+    return b.sales - a.sales;
+  });
+
+  return {
+    top4: top4Candidates.slice(0, 4),
+    tickerItems,
+  };
+}
+
+export async function loadPolisZonesData(): Promise<PolisZoneItem[]> {
+  let rows: string[][];
+  try {
+    rows = await fetchCSV(POLIS_GVIZ_URL);
+  } catch {
+    rows = await fetchCSV(POLIS_EXPORT_URL);
+  }
+
+  const zones: PolisZoneItem[] = [];
+  // Rows 8..11 (1-based) -> index 7..10
+  for (let r = 8; r <= 11; r++) {
+    const row = rows[r - 1];
+    if (!Array.isArray(row)) continue;
+
+    // Zona name sits in Col D (idx 3), or scan first non-empty text cell before Col G
+    let rawZone = (row[3] || '').trim();
+    if (!rawZone) {
+      for (let c = 0; c < 6; c++) {
+        const candidate = (row[c] || '').trim();
+        if (candidate && Number.isNaN(Number(candidate))) {
+          rawZone = candidate;
+          break;
+        }
+      }
+    }
+
+    const pct = parsePercent(row[6]); // Col G (idx 6)
+    if (!rawZone || !Number.isFinite(pct)) continue;
+
+    zones.push({ name: rawZone, percent: pct });
+  }
+
+  if (zones.length === 0) {
+    throw new Error('Data Battle Zona Polis (baris 8-11 kolom G) kosong.');
+  }
+
+  zones.sort((a, b) => b.percent - a.percent);
+  return zones;
 }
 
 function getCell(rows: string[][], colLetter: string, rowNumber1Based: number): string {
@@ -380,7 +510,6 @@ function safeNum(val: number, fallback = 0): number {
 }
 
 function extractStoreDashboardFromExactRows(rows: string[][]): StoreDashboardData {
-  // 1. PS Top 3: Rows 24..57, Col C (idx 2) & Col H (idx 7)
   const psParsed: RacerItem[] = [];
   for (let r = 24; r <= 57; r++) {
     const row = rows[r - 1];
@@ -398,7 +527,6 @@ function extractStoreDashboardFromExactRows(rows: string[][]): StoreDashboardDat
   }
   psParsed.sort((a, b) => b.value - a.value);
 
-  // 2. Panel Kiri: Sales Today (E7/F7, E11/F11, E16/F16)
   const todayMetrics: TodayMetricItem[] = [
     {
       label: 'Sales Today',
@@ -417,7 +545,6 @@ function extractStoreDashboardFromExactRows(rows: string[][]): StoreDashboardDat
     },
   ];
 
-  // 3. Panel Kiri: Mini Race Zona (F32/H32, F45/H45, F52/H52, F58/H58)
   const zones = sortZones([
     {
       name: 'Living Zone',
@@ -441,14 +568,12 @@ function extractStoreDashboardFromExactRows(rows: string[][]): StoreDashboardDat
     },
   ]);
 
-  // 4. Panel Kanan: MTD Store & Targets (H4, G7, H7, I7, O4, MTD actual G75 / AJ70 / Y7+O4)
   const stdTodayPercent = safeNum(parsePercent(getCell(rows, 'H', 4)));
   const mtdPercent = safeNum(parsePercent(getCell(rows, 'G', 7)));
   const diffPercent = safeNum(parsePercent(getCell(rows, 'H', 7)));
   const diffValue = safeNum(parseCurrencyIDR(getCell(rows, 'I', 7)));
   const goesTo100Value = safeNum(parseCurrencyIDR(getCell(rows, 'O', 4)));
 
-  // Extract actual MTD value from G75 (TOTAL row), fallback to AJ70 or Y7 + O4
   let mtdActualValue = parseCurrencyIDR(getCell(rows, 'G', 75));
   if (!Number.isFinite(mtdActualValue) || mtdActualValue <= 0) {
     mtdActualValue = parseCurrencyIDR(getCell(rows, 'AJ', 70));

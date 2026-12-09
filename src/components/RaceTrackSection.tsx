@@ -88,10 +88,10 @@ export function RaceTrackSection({
               ? Array.from({ length: maxCount }).map((_, idx) => (
                   <div
                     key={idx}
-                    className="relative flex h-[84px] sm:h-[88px] items-center overflow-hidden border-b border-dashed border-white/15 last:border-b-0 odd:bg-white/[0.015]"
+                    className="relative flex h-[76px] sm:h-[80px] items-center overflow-hidden border-b border-dashed border-white/15 last:border-b-0 odd:bg-white/[0.015]"
                   >
                     <div className="lane-road-lines pointer-events-none absolute top-[56%] right-[16px] left-0 h-[3px]" />
-                    <span className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 select-none font-display text-[1.5rem] font-extrabold italic text-white/[0.07]">
+                    <span className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 select-none font-display text-[1.45rem] font-extrabold italic text-white/[0.07]">
                       {idx + 1}
                     </span>
                   </div>
@@ -108,10 +108,10 @@ export function RaceTrackSection({
                   return (
                     <div
                       key={`${item.name}-${rank}`}
-                      className="relative flex h-[84px] sm:h-[88px] items-center overflow-hidden border-b border-dashed border-white/15 last:border-b-0 odd:bg-white/[0.015]"
+                      className="relative flex h-[76px] sm:h-[80px] items-center overflow-hidden border-b border-dashed border-white/15 last:border-b-0 odd:bg-white/[0.015]"
                     >
                       <div className="lane-road-lines pointer-events-none absolute top-[56%] right-[16px] left-0 h-[3px]" />
-                      <span className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 select-none font-display text-[1.5rem] font-extrabold italic text-white/[0.07]">
+                      <span className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 select-none font-display text-[1.45rem] font-extrabold italic text-white/[0.07]">
                         {rank}
                       </span>
 
@@ -121,7 +121,7 @@ export function RaceTrackSection({
                           initial={false}
                           animate={{ left: `${innerPct.toFixed(2)}%` }}
                           transition={{ duration: 1.25, ease: [0.22, 1, 0.36, 1] }}
-                          className="pointer-events-auto absolute top-1.5 bottom-1 z-[6] flex -translate-x-full flex-col items-end justify-end"
+                          className="pointer-events-auto absolute top-1 bottom-0.5 z-[6] flex -translate-x-full flex-col items-end justify-end"
                         >
                           <div
                             className={`racer-surge flex flex-col items-end ${
@@ -138,16 +138,16 @@ export function RaceTrackSection({
                               }`}
                             >
                               <span
-                                className={`rounded-[4px] px-1.5 py-0.5 font-display text-[0.86rem] font-extrabold leading-none ${
+                                className={`rounded-[4px] px-1.5 py-0.5 font-display text-[0.84rem] font-extrabold leading-none ${
                                   RANK_BADGE_CLASSES[rank - 1] || RANK_BADGE_CLASSES[3]
                                 }`}
                               >
                                 #{rank}
                               </span>
-                              <span className="max-w-[92px] sm:max-w-[128px] 2xl:max-w-[155px] truncate text-[0.75rem] font-bold text-slate-50">
+                              <span className="max-w-[92px] sm:max-w-[128px] 2xl:max-w-[155px] truncate text-[0.74rem] font-bold text-slate-50">
                                 {item.name}
                               </span>
-                              <span className="border-l border-white/15 pl-1.5 font-display text-[0.88rem] font-bold tracking-[0.02em] text-[#f4c96b] tabular-nums">
+                              <span className="border-l border-white/15 pl-1.5 font-display text-[0.86rem] font-bold tracking-[0.02em] text-[#f4c96b] tabular-nums">
                                 {formattedValue}
                               </span>
                             </div>
@@ -186,14 +186,14 @@ export function RaceTrackSection({
             {prizes.map((prize, idx) => (
               <div
                 key={prize.rankLabel}
-                className={`relative flex items-center gap-2.5 border-b border-[rgba(244,201,107,0.16)] px-2.5 py-2 last:border-b-0 sm:border-r md:h-[88px] md:border-r-0 ${
+                className={`relative flex items-center gap-2.5 border-b border-[rgba(244,201,107,0.16)] px-2.5 py-1.5 last:border-b-0 sm:border-r md:h-[80px] md:border-r-0 ${
                   idx === 0
                     ? 'bg-gradient-to-r from-[rgba(244,201,107,0.12)] to-transparent'
                     : ''
                 }`}
               >
                 <div
-                  className="grid h-[54px] w-[54px] 2xl:h-[60px] 2xl:w-[60px] shrink-0 place-items-center rounded-xl border border-white/12 bg-[rgba(10,14,18,0.36)] p-1"
+                  className="grid h-[50px] w-[50px] 2xl:h-[56px] 2xl:w-[56px] shrink-0 place-items-center rounded-xl border border-white/12 bg-[rgba(10,14,18,0.36)] p-1"
                   aria-hidden="true"
                 >
                   <div className="scale-[0.86] 2xl:scale-95">

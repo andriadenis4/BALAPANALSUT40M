@@ -213,6 +213,26 @@ body {
   }
 }
 
+@keyframes tickerScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: tickerScroll var(--ticker-duration, 240s) linear infinite;
+}
+
+.ticker-track:hover {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lane-road-lines,
   .racer-surge,
@@ -221,7 +241,8 @@ body {
   .speed-line-3,
   .bike-svg-wrap,
   .bike-wheel,
-  .live-dot-pulse {
+  .live-dot-pulse,
+  .ticker-track {
     animation: none !important;
   }
 }
